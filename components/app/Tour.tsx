@@ -21,12 +21,13 @@ function inRoute(pathname: string, route: string) {
  * measures is re-read continuously, so scrolling, resizing and late-loading content keep the ring in place.
  */
 export default function Tour() {
-  const { fitbot, pace, endTour } = useSession();
+  const { fitbot, nutrition, pace, endTour } = useSession();
   const router = useRouter();
   const pathname = usePathname();
   const hasPaces = Boolean(pace && (pace.needed || pace.fiveKSec !== null));
   const hasFitbot = Boolean(fitbot?.available);
-  const steps = useMemo(() => tourSteps({ fitbotTab: hasFitbot, paces: hasPaces }), [hasFitbot, hasPaces]);
+  const hasNutrition = Boolean(nutrition?.available);
+  const steps = useMemo(() => tourSteps({ fitbotTab: hasFitbot, nutritionTab: hasNutrition, paces: hasPaces }), [hasFitbot, hasNutrition, hasPaces]);
   const [index, setIndex] = useState(0);
   // the measured box belongs to one step; a box left over from the previous step is ignored
   const [measured, setMeasured] = useState<{ id: string; box: Box } | null>(null);

@@ -19,7 +19,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   // credentials: "include" sends the HttpOnly session cookie; JavaScript never sees the token.
   const response = await fetch(`${BASE_URL}${path}`, {
     ...init,

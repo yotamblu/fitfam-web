@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiError, api, describeError, type ConsentStatus, type CurrentUser, type FitbotOverview, type MyPlan, type PaceStatus, type Stats } from "@/lib/api";
+import { nutritionApi, type Overview as NutritionOverview } from "@/lib/nutrition";
 import { isRunning, sfx } from "@/lib/sfx";
 import { releaseSplash } from "@/lib/splash";
 import Image from "next/image";
@@ -28,6 +29,9 @@ type SessionValue = {
   /** Fitbot: whether it is open to this customer, the conversations and today's count; null while loading or if that call failed. */
   fitbot: FitbotOverview | null;
   setFitbot: (update: (current: FitbotOverview | null) => FitbotOverview | null) => void;
+  /** Menu suggestions: whether open to this customer, their profile and targets; null while loading or if that call failed. */
+  nutrition: NutritionOverview | null;
+  setNutrition: (overview: NutritionOverview) => void;
   /** The first-run tour: open for everyone who has not finished or skipped it, and again on request (replay). */
   tourOpen: boolean;
   startTour: () => void;
@@ -68,6 +72,7 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
   const [pace, setPace] = useState<PaceStatus | null>(null);
   const [consent, setConsent] = useState<ConsentStatus | null>(null);
   const [fitbot, setFitbot] = useState<FitbotOverview | null>(null);
+  const [nutrition, setNutrition] = useState<NutritionOverview | null>(null);
   // null = not known (or the call failed): no tour is forced
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
   const [replay, setReplay] = useState(false);
@@ -105,8 +110,8 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
     const giveUp = window.setTimeout(() => {
       if (!cancelled) setError("החיבור איטי מדי. בדקו את האינטרנט ונסו שוב.");
     }, 60000);
-    Promise.all([api.me(), api.myPlans(), api.stats().catch(() => null), api.pace().catch(() => null), api.consents().catch(() => null), api.fitbot().catch(() => null), api.onboarding().catch(() => null)])
-      .then(([me, myPlans, myStats, myPace, myConsent, myFitbot, myOnboarding]) => {
+    Promise.all([api.me(), api.myPlans(), api.stats().catch(() => null), api.pace().catch(() => null), api.consents().catch(() => null), api.fitbot().catch(() => null), api.onboarding().catch(() => null), nutritionApi.overview().catch(() => null)])
+      .then(([me, myPlans, myStats, myPace, myConsent, myFitbot, myOnboarding, myNutrition]) => {
         window.clearTimeout(giveUp);
         if (cancelled) return;
         setUser(me);
@@ -115,6 +120,7 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
         setPace(myPace);
         setConsent(myConsent);
         setFitbot(myFitbot);
+        setNutrition(myNutrition);
         setOnboarded(myOnboarding ? myOnboarding.done : null);
         setSlug(readStoredSlug());
         setError(null);
@@ -215,8 +221,8 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SessionValue | null>(() => {
     if (!user || !plans) return null;
     const activePlan = plans.find((p) => p.planSlug === slug) ?? plans[0] ?? null;
-    return { user, plans, stats, reloadStats, pace, savePace, clearPace, savePaceZone, resetPaceZone, consent, setConsent, fitbot, setFitbot, tourOpen, startTour, endTour, activePlan, setActiveSlug, reloadPlans, logout };
-  }, [user, plans, stats, reloadStats, pace, savePace, clearPace, savePaceZone, resetPaceZone, consent, fitbot, tourOpen, startTour, endTour, slug, setActiveSlug, reloadPlans, logout]);
+    return { user, plans, stats, reloadStats, pace, savePace, clearPace, savePaceZone, resetPaceZone, consent, setConsent, fitbot, setFitbot, nutrition, setNutrition, tourOpen, startTour, endTour, activePlan, setActiveSlug, reloadPlans, logout };
+  }, [user, plans, stats, reloadStats, pace, savePace, clearPace, savePaceZone, resetPaceZone, consent, fitbot, nutrition, tourOpen, startTour, endTour, slug, setActiveSlug, reloadPlans, logout]);
 
   if (error) {
     return (

@@ -11,9 +11,9 @@ export type TourStep = {
 };
 
 /** What the customer has, so that steps about things they do not have are left out. */
-export type TourContext = { fitbotTab: boolean; paces: boolean };
+export type TourContext = { fitbotTab: boolean; nutritionTab: boolean; paces: boolean };
 
-export function tourSteps({ fitbotTab, paces }: TourContext): TourStep[] {
+export function tourSteps({ fitbotTab, nutritionTab, paces }: TourContext): TourStep[] {
   const steps: (TourStep | false)[] = [
     {
       id: "welcome",
@@ -58,6 +58,13 @@ export function tourSteps({ fitbotTab, paces }: TourContext): TourStep[] {
       route: "/roadmap",
       title: "יומן משקל וחזרות",
       body: "בכל תרגיל אפשר לרשום משקל וחזרות. זה לגמרי אופציונלי. תראו מה עשיתם בפעם הקודמת, ו״כמו קודם״ ממלא את זה בלחיצה אחת.",
+    },
+    nutritionTab && {
+      id: "nutrition",
+      route: "/nutrition",
+      target: "tab/nutrition",
+      title: "תזונה",
+      body: "מסמנים מה יש בבית, בוחרים מטרה, ומקבלים הצעה לתפריט עם כמויות. זו הצעה כללית, לא ייעוץ תזונתי.",
     },
     fitbotTab && {
       id: "fitbot",

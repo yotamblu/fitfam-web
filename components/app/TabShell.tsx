@@ -8,7 +8,7 @@ import { ratio, rankTitle } from "@/lib/gamify";
 import { ChromeContext, DEFAULT_TINT, type Tint } from "./Chrome";
 import { FitbotTabIcon } from "./FitbotLogo";
 import GlassTabBar from "./GlassTabBar";
-import { BoltIcon, FlameIcon, HomeIcon, LogoutIcon, RoadIcon, UserIcon } from "./icons";
+import { BoltIcon, FlameIcon, HomeIcon, LogoutIcon, PlateIcon, RoadIcon, UserIcon } from "./icons";
 import { useSession } from "./Session";
 import Tour from "./Tour";
 import RoadmapHud from "./RoadmapHud";
@@ -19,6 +19,7 @@ const BASE_TABS = [
   { href: "/roadmap", label: "מסלול", Icon: RoadIcon },
   { href: "/profile", label: "פרופיל", Icon: UserIcon },
 ];
+const NUTRITION_TAB = { href: "/nutrition", label: "תזונה", Icon: PlateIcon };
 const FITBOT_TAB = { href: "/fitbot", label: "Fitbot", Icon: FitbotTabIcon };
 
 function Avatar({ name, url, size }: { name: string; url: string | null; size: number }) {
@@ -47,10 +48,10 @@ function Avatar({ name, url, size }: { name: string; url: string | null; size: n
  */
 export default function TabShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, stats, logout, fitbot, tourOpen } = useSession();
+  const { user, stats, logout, fitbot, nutrition, tourOpen } = useSession();
   const onRoadmap = pathname.startsWith("/roadmap");
-  // Fitbot sits between the roadmap and the profile, only for customers it is open to
-  const TABS = fitbot?.available ? [BASE_TABS[0], BASE_TABS[1], FITBOT_TAB, BASE_TABS[2]] : BASE_TABS;
+  // nutrition and Fitbot sit between the roadmap and the profile, each only for customers it is open to
+  const TABS = [BASE_TABS[0], BASE_TABS[1], ...(nutrition?.available ? [NUTRITION_TAB] : []), ...(fitbot?.available ? [FITBOT_TAB] : []), BASE_TABS[2]];
   // an open conversation takes the whole phone screen (its own header and message box); the desktop keeps the side bar
   const inChat = /^\/fitbot\/[^/]+/.test(pathname);
   const [override, setOverride] = useState<Tint | null>(null);

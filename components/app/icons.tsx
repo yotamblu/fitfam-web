@@ -24,6 +24,11 @@ export const RoadIcon = ({ className }: IconProps) => (
     <path d="M8 19h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6" />
   </svg>
 );
+export const PlateIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className}>
+    <path d="M5 3v6a2 2 0 0 0 4 0V3M7 3v18M17 21V3c-2 1-3 3.5-3 7v3h3" />
+  </svg>
+);
 export const UserIcon = ({ className }: IconProps) => (
   <svg {...base} className={className}>
     <circle cx="12" cy="8" r="4" />
